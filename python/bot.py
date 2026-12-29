@@ -577,10 +577,23 @@ def build_plans(readings: dict[str, Reading], positions: dict[str, Position],
     return plans
 
 
-def floor_qty_text(qty: float) -> str:
-    """Quantity rounded down to 6 decimals, as the decimal string orders take."""
-    scaled = math.floor(abs(qty) * 1_000_000 + 1e-9) / 1_000_000
-    return f"{scaled:.6f}"
+# Venue quantity steps per base (predicted.gg instrument catalog,
+# qty_increment).  An order whose qty is not a whole multiple of the step
+# is refused with reason qty_increment, so every computed quantity is
+# floored to the step before it is sent.
+QTY_INCREMENT = {
+    "BTC": 0.00001, "ETH": 0.0001, "SOL": 0.01, "HYPE": 0.01,
+    "XRP": 1.0, "NEAR": 0.1, "ZEC": 0.01,
+}
+
+
+def floor_qty_text(qty: float, base: str = "") -> str:
+    """Quantity floored to the venue step, as the decimal string orders take."""
+    step = QTY_INCREMENT.get(base, 0.000001)
+    units = math.floor(abs(qty) / step + 1e-9)
+    scaled = units * step
+    decimals = max(0, -int(math.floor(math.log10(step)))) if step < 1 else 0
+    return f"{scaled:.{decimals}f}"
 
 
 def order_payload(plan: Plan, equity: float, positions: dict[str, Position],
@@ -589,14 +602,14 @@ def order_payload(plan: Plan, equity: float, positions: dict[str, Position],
     pos = positions.get(plan.symbol, Position())
     closing_fully = plan.target_frac == 0.0 and pos.qty != 0.0
     if closing_fully:
-        qty_text = floor_qty_text(abs(pos.qty)) if not pos.qty_text.startswith("-") \
-            else floor_qty_text(abs(float(pos.qty_text)))
+        qty_text = floor_qty_text(abs(pos.qty), plan.base) if not pos.qty_text.startswith("-") \
+            else floor_qty_text(abs(float(pos.qty_text)), plan.base)
         # Prefer the venue's own exact quantity text for a full close.
         exact = pos.qty_text.lstrip("-")
         if re.fullmatch(r"[0-9]+(\.[0-9]+)?", exact) and float(exact) > 0:
             qty_text = exact
     else:
-        qty_text = floor_qty_text(notional / plan.price)
+        qty_text = floor_qty_text(notional / plan.price, plan.base)
     if float(qty_text) <= 0:
         return None
     return {
