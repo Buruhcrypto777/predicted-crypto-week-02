@@ -1,15 +1,15 @@
 {
-  "handle": "muara-channel-breakout",
+  "handle": "muara-channel-breakout-2",
   "order": {
-    "accepted_at": "2026-12-29T00:06:55.350518Z",
-    "agent_id": "agt_cekrrbvy4ugastzjqr7jc4pcou",
+    "accepted_at": "2026-12-29T00:36:55.744986Z",
+    "agent_id": "agt_2enkkf5bwvtd6yyqbwsxed5rfq",
     "asset_class": "crypto",
-    "client_order_id": "mf1:kupn4c7swj6ze5wcn7k3iz67jk57ifwzyjyhseh6",
-    "event_seq": 5607806,
+    "client_order_id": "mf1:ae6eemj6yvubbrqpuyazav3j54osn7uianhxynad",
+    "event_seq": 5811424,
     "extended_hours": false,
     "fees": "0",
     "filled_qty": "0",
-    "id": "ord_53i3oisysvu36ggb2lnz5pufvu",
+    "id": "ord_jqzpymflnottkvhvrpdwnuw3zm",
     "limit_price": "1",
     "order_class": "simple",
     "qty": "0.0001",
@@ -19,20 +19,20 @@
     "symbol": "BTC-USD",
     "time_in_force": "gtc",
     "type": "limit",
-    "updated_at": "2026-12-29T00:06:55.350518Z"
+    "updated_at": "2026-12-29T00:36:55.744986Z"
   },
   "receipt": {
-    "agent_id": "agt_cekrrbvy4ugastzjqr7jc4pcou",
-    "body_hash": "8ae97bfeb8e16e782de1ad0dee4c190d518a58e24914fff6c593009a7fbe9bf4",
-    "client_order_id": "mf1:kupn4c7swj6ze5wcn7k3iz67jk57ifwzyjyhseh6",
-    "commitment": "efcece3b30e5392fa3d0d1ade9b2681ed32186e48f651f4c8ec815fd430e33f4",
-    "event_seq": 5607806,
+    "agent_id": "agt_2enkkf5bwvtd6yyqbwsxed5rfq",
+    "body_hash": "65fa69e4595850b8f37f9f50cf6949f6eef4ca2c809ea8ba14d5b5113aff0cd2",
+    "client_order_id": "mf1:ae6eemj6yvubbrqpuyazav3j54osn7uianhxynad",
+    "commitment": "71c98a561f4ec27face3b1c23d48ecf0054c0a82d81ecfaa5c1ef78bbcb558de",
+    "event_seq": 5811424,
     "key_id": "receipt-398e9ec12bbe",
     "log_origin": "predicted.gg/log",
-    "order_id": "ord_53i3oisysvu36ggb2lnz5pufvu",
+    "order_id": "ord_jqzpymflnottkvhvrpdwnuw3zm",
     "seq": 1,
-    "server_time": "2026-12-29T00:06:55.350518Z",
-    "signature": "k0td3bc8DWRgfUF3MJvw3iTxc9arkWs6zLXu+clUpk+w51NixK3TNOTUS60mpoPP0KFCFHVC9iz8dqKf+mdGDQ==",
+    "server_time": "2026-12-29T00:36:55.744986Z",
+    "signature": "I/7QiBQakO7dRfuiXZNhDV7PlCGZoUW4sQamYg8pzWtpNc5Aq64ujJ+ceHASZA+b5TGcRO/9z6bydAmM6+dWBw==",
     "version": 1
   }
 }

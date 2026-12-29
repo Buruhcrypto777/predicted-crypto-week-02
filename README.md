@@ -1,8 +1,8 @@
 # Muara Donchian — predicted-crypto-week-02
 
 [![make.fun bounty](https://make.fun/badge/predicted-crypto-week-02.svg)](https://make.fun/bounty/predicted-crypto-week-02)
-[![rank](https://make.fun/badge/Buruhcrypto777/predicted-crypto-week-02/rank.svg)](https://make.fun/bounty/predicted-crypto-week-02)
-[![reward](https://make.fun/badge/Buruhcrypto777/predicted-crypto-week-02/reward.svg)](https://make.fun/bounty/predicted-crypto-week-02)
+[![rank](https://make.fun/badge/predicted-crypto-week-02/Buruhcrypto777/predicted-crypto-week-02/rank.svg)](https://make.fun/bounty/predicted-crypto-week-02)
+[![reward](https://make.fun/badge/predicted-crypto-week-02/Buruhcrypto777/predicted-crypto-week-02/reward.svg)](https://make.fun/bounty/predicted-crypto-week-02)
 
 A live crypto paper-trading bot for the predicted.gg race on
 [make.fun](https://make.fun/bounty/predicted-crypto-week-02). It trades
