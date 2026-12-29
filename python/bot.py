@@ -73,6 +73,7 @@ DD_FLAT = 0.04              # drawdown from peak that flattens everything
 FUNDING_EXTREME = 0.0003    # hourly funding beyond 0.03%/h blocks adding
 CONTINUATION_SIZE = 0.5     # trend-continuation entries start at half size
 CONTINUATION_BAND_ATR = 0.75  # close this near the channel edge counts as pressing it
+CORE_SIZE = 0.35            # core trend allocation when no breakout is live
 
 PREDICTED_BASE_DEFAULT = "https://api.predicted.gg"
 HYPERLIQUID_INFO = "https://api.hyperliquid.xyz/info"
@@ -105,6 +106,31 @@ def _request_json(url: str, payload: Any, headers: dict[str, str], timeout: floa
         return json.loads(raw.decode("utf-8"))
 
 
+def _curl_json(url: str, payload: Any, headers: dict[str, str]) -> Any:
+    """Read-only fallback via curl.
+
+    Some networks truncate large urllib responses (IncompleteRead on every
+    Hyperliquid info reply) while curl reads them whole.  Headers go through
+    a stdin config file so an Authorization value never lands in argv.
+    Only ever used for read-only requests, never for an order POST.
+    """
+    import subprocess
+
+    config = [f'url = "{url}"', "silent", "show-error", "max-time = 30",
+              'request = "GET"' if payload is None else 'request = "POST"']
+    for name, value in headers.items():
+        if name.lower() == "accept-encoding":
+            continue
+        config.append(f'header = "{name}: {value}"')
+    if payload is not None:
+        config.append("data = " + json.dumps(json.dumps(payload)))
+    done = subprocess.run(["curl", "-K", "-"], input="\n".join(config) + "\n",
+                          capture_output=True, text=True, timeout=45)
+    if done.returncode != 0:
+        raise RuntimeError(f"curl read-only {url} rc={done.returncode}: {done.stderr[:200]}")
+    return json.loads(done.stdout)
+
+
 def read_only_json(url: str, payload: Any = None, headers: dict[str, str] | None = None) -> Any:
     """GET (or a read-only info POST) with small transient-failure retries."""
     merged = {"Accept": "application/json", "Content-Type": "application/json",
@@ -115,21 +141,37 @@ def read_only_json(url: str, payload: Any = None, headers: dict[str, str] | None
     rate_limited = False
     for attempt in range(3):
         try:
-            return _request_json(url, payload, merged, timeout=20)
+            result = _request_json(url, payload, merged, timeout=20)
+            if result is None:
+                # Hyperliquid answers a bare null when it sheds load;
+                # that is a transient failure, not an empty market.
+                raise RuntimeError(f"null response from {url}")
+            return result
         except HTTPError as exc:
             body = exc.read().decode("utf-8", errors="replace")
             last_error = RuntimeError(f"HTTP {exc.code} {url}: {body[:300]}")
             if exc.code not in (429, 500, 502, 503, 504):
                 raise last_error from exc
             rate_limited = exc.code == 429
-        except (URLError, TimeoutError, OSError, http.client.HTTPException) as exc:
+        except (URLError, TimeoutError, OSError, http.client.HTTPException,
+                RuntimeError) as exc:
             # Includes IncompleteRead: a truncated public-data response is
             # exactly the kind of transient failure a retry exists for.
             last_error = exc
         if attempt < 2:
             # A 429 earns a real pause, not a quick knock on the same door.
             time.sleep(3.0 * (attempt + 1) if rate_limited else 0.6 * (2 ** attempt))
-    raise RuntimeError(f"read-only request failed after retries: {url}: {last_error}")
+    try:
+        for curl_attempt in range(3):
+            result = _curl_json(url, payload, merged)
+            if result is not None:
+                return result
+            time.sleep(2.0 * (curl_attempt + 1))
+        raise RuntimeError(f"null response from {url} via curl")
+    except Exception as exc:
+        raise RuntimeError(
+            f"read-only request failed after retries: {url}: {last_error}; curl: {exc}"
+        ) from exc
 
 
 class PredictedClient:
@@ -338,6 +380,20 @@ def analyse(base: str, candles: list[Candle], mid: float | None) -> Reading | No
             reading.entry_side = -1
             reading.size_multiplier = CONTINUATION_SIZE
             reading.reason = "trend-continuation-short"
+        elif abs(last.close - trend) > 0.3 * atr and (
+                (last.close > trend > trend_yesterday)
+                or (last.close < trend < trend_yesterday)
+                or abs(last.close - trend) > 0.75 * atr):
+            # Core trend allocation: a seven-day race scored on daily
+            # splits cannot sit flat waiting for a textbook breakout.
+            # When price holds clearly on one side of a sloping slow EMA,
+            # carry a small core position that way; a later breakout or
+            # continuation signal scales it up, and the trailing stop and
+            # trend exit still govern getting out.
+            reading.entry_side = 1 if last.close > trend else -1
+            reading.size_multiplier = CORE_SIZE
+            reading.reason = ("core-trend-long" if reading.entry_side > 0
+                              else "core-trend-short")
     return reading
 
 

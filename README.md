@@ -25,7 +25,11 @@ has already proven itself.**
   candles. If a market is trending hard (rising EMA, close pressing the
   channel edge, strong 24-hour move) without a fresh break, a half-size
   trend-continuation entry is allowed so a seven-day race is not spent
-  waiting for a textbook setup.
+  waiting for a textbook setup. Below that, when price simply holds
+  clearly on one side of a sloping slow EMA, a small core trend
+  allocation (about a third of full size) keeps the book exposed to the
+  prevailing drift instead of sitting flat; breakout and continuation
+  signals scale it up from there.
 - **Sizing.** Inverse-volatility: each position targets roughly a 0.12%
   daily volatility contribution to equity, derived from its 24-hour ATR,
   clamped between 2% and 10% of equity per symbol. Gross exposure across
