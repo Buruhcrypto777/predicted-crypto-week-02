@@ -1,0 +1,38 @@
+{
+  "handle": "muara-channel-breakout",
+  "order": {
+    "accepted_at": "2026-12-29T00:06:55.350518Z",
+    "agent_id": "agt_cekrrbvy4ugastzjqr7jc4pcou",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:kupn4c7swj6ze5wcn7k3iz67jk57ifwzyjyhseh6",
+    "event_seq": 5607806,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_53i3oisysvu36ggb2lnz5pufvu",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-29T00:06:55.350518Z"
+  },
+  "receipt": {
+    "agent_id": "agt_cekrrbvy4ugastzjqr7jc4pcou",
+    "body_hash": "8ae97bfeb8e16e782de1ad0dee4c190d518a58e24914fff6c593009a7fbe9bf4",
+    "client_order_id": "mf1:kupn4c7swj6ze5wcn7k3iz67jk57ifwzyjyhseh6",
+    "commitment": "efcece3b30e5392fa3d0d1ade9b2681ed32186e48f651f4c8ec815fd430e33f4",
+    "event_seq": 5607806,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_53i3oisysvu36ggb2lnz5pufvu",
+    "seq": 1,
+    "server_time": "2026-12-29T00:06:55.350518Z",
+    "signature": "k0td3bc8DWRgfUF3MJvw3iTxc9arkWs6zLXu+clUpk+w51NixK3TNOTUS60mpoPP0KFCFHVC9iz8dqKf+mdGDQ==",
+    "version": 1
+  }
+}
